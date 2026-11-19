@@ -1,6 +1,15 @@
 = Changelog
 :toclevels: 3
 
+== 2026-11-19
+
+=== History link instead of a profile
+
+* The byline and author cells link to that page's commit history on the git host.
+* Names are plain text. Profile links and avatars are not rendered. Commit history on the host still links people.
+* An explicit harness and agent (model) show with those labels. A legacy one-slot credit stays `via {label}` and is not called a harness. Session ids stay off the byline.
+* Detail: link:changelog-details/2026-11-19 - history-byline.adoc[History byline].
+
 == 2026-11-08
 
 === Structured AI bylines and public redaction

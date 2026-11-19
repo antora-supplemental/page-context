@@ -1,0 +1,9 @@
+= 2026-11-19
+
+== History link instead of a profile
+
+* The byline sentence and the author cells link to the page file's commit history.
+* Antora's `page-origin-url`, `page-origin-refname`, `page-origin-start-path`, `page-module`, and `page-relative-src-path` build a GitHub-style or GitLab history URL. `page-history-url` overrides that. A `file:` origin stays unlinked.
+* Author names are text. `username`, `provider`, `url`, and the GitHub login map no longer emit a profile link or an avatar. The history page on the forge is where contributor profiles are linked.
+* `harness` and `model` (the agent) render with those words when the page sets them. A legacy `on behalf of` string stays one unlabeled `via` credit, so a model id in that old slot is not presented as the harness.
+* Session ids are not shown. Line-level blame stays on the forge, not in the byline.

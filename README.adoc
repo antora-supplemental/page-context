@@ -236,11 +236,18 @@ Only set attributes render. Aliases resolve to the same label (canonical wins if
 | `page-schema-version` | — | Set automatically
 |===
 
-GitHub login overrides:: `page-orig-author-github`, `page-last-author-github`, `page-author-github`, or site map `page-context-authors` (`Name=login;…` or JSON object). Credits that are already a GitHub handle (`@login`) link without a separate override.
+The byline and author cells link to the page's commit history when the content source is a GitHub, GitLab, Codeberg, or Gitea git remote (`page-origin-*`), or when `page-history-url` is set. They do not link to a contributor profile. `page-*-author-github`, `page-context-authors`, `username`, `provider`, and `url` are kept so older pages still parse; they are not turned into profile links or avatars.
 
 === Structured author (multi-forge)
 
-The same attrs that get author chrome (`page-orig-author`, `page-last-author`, and other footer author fields) accept either a **plain credit string** (unchanged) or a **structured** `key=value` form. If the value has no `key=` pairs, it is treated as a plain name or legacy credit (`{product} on behalf of {human}`, `@handle`, and so on).
+The same attrs that get author chrome (`page-orig-author`, `page-last-author`, and other footer author fields) accept either a **plain credit string** or a **structured** `key=value` form. If the value has no `key=` pairs, it is a plain name or a legacy credit (`{label} on behalf of {human}`). That legacy label is shown as `via {label}` and is not called a harness. Set `harness` and `model` when you know them:
+
+[source,asciidoc]
+----
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+----
+
+Visible text: `Ryan Johnson, harness Cursor, agent grok-4.7`. The byline links to this page's commit history.
 
 Separate keys on one line or across lines; semicolons and newlines separate keys. AsciiDoc line continuation uses a trailing backslash:
 
@@ -254,18 +261,12 @@ url=https://git.example.com/AMDphreak
 
 Keys:
 
-* `name` — display name (human credit; used in meta tags).
-* `username` — forge login (when omitted, `page-*-author-github` and the usual name / `@handle` / `page-context-authors` map still apply).
-* `provider` — icon and default URL scheme: `github` or `gitlab` (the extension does **not** infer provider from `url`).
-* `url` — profile link (required for a self-hosted or other custom host). When omitted and `provider` is `github` or `gitlab`, defaults are `https://github.com/{username}` and `https://gitlab.com/{username}`.
+* `name` — the person. This is the name in the byline and in meta tags.
+* `harness` — the product that ran the agent (`Cursor`, `Claude Code`). Not the model id.
+* `model` — the agent id the harness exposed, including a version when that is the id (`grok-4.7`). Shown as `agent {model}`.
+* `username`, `provider`, `url` — accepted and not rendered as a profile.
 
-Avatars follow the provider when `page-context-author-avatar` is on: GitHub uses `https://github.com/{username}.png`; GitLab uses `{origin}/{username}/avatar_url` (`origin` from `url` on self-hosted instances). Unknown providers without a known avatar pattern render as linked or plain text only — no invented icon URLs.
-
-`page-context-author-label` and `page-context-author-avatar` behave the same as for GitHub-only pages.
-
-Author label:: `page-context-author-label` — `display-name` (default), `username`, or `both`.
-
-Author avatar:: `page-context-author-avatar` — `with-icon` (default) or `without-icon` (see playbook example above).
+`page-context-author-label` and `page-context-author-avatar` no longer change the byline.
 
 Inspired by Dublin Core, Quarto/Pandoc front matter, AsciiDoc `author`/`revdate`/`revnumber`, Open Graph / citation_* meta, and common SSG keys (Hugo/Jekyll/MkDocs).
 

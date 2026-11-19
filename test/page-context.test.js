@@ -62,15 +62,15 @@ Body paragraph.
     assert.equal((content.match(/<style type="text\/css">/g) || []).length, 1)
     assert.match(lead, /Ryan Johnson/)
     assert.match(lead, /<p class="page-context-byline">[\s\S]*<span class="page-context-author">/)
-    assert.match(lead, /page-context-author-name[\s\S]*page-context-avatar-wrap[\s\S]*page-context-via/)
+    assert.match(lead, /page-context-author-name[\s\S]*page-context-via/)
     assert.match(lead, /<span class="page-context-via">via Cursor<\/span>/)
     assert.doesNotMatch(lead, /\(via Cursor\)/)
+    assert.doesNotMatch(lead, /github\.com\/AMDphreak/)
     assert.match(footer, /Document type/)
     assert.match(footer, /Diátaxis/)
     assert.match(footer, /Keywords/)
-    assert.match(html, /github\.com\/AMDphreak/)
-    assert.match(html, /page-context-avatar/)
-    assert.match(html, /page-context-avatar-wrap/)
+    assert.doesNotMatch(html, /github\.com\/AMDphreak/)
+    assert.doesNotMatch(html, /class="page-context-avatar-wrap"/)
     assert.match(html, /Body paragraph/)
   })
 
@@ -139,26 +139,21 @@ Hi.
     assert.equal(parsed.meta, 'Ryan Johnson')
   })
 
-  it('formats author as linked name, circular avatar, then unlinked via', () => {
+  it('formats author as a name and an unlabeled legacy credit, with no profile link', () => {
     const A = Asciidoctor()
     const doc = A.load(`= Demo
 :page-last-author: Cursor agent on behalf of Ryan Johnson
 `, { safe: 'safe' })
     const html = _internal.formatAuthorHtml(doc, 'Cursor agent on behalf of Ryan Johnson', 'last')
     assert.match(html, /^<span class="page-context-author">/)
-    assert.match(
-      html,
-      /<a class="page-context-author-name" href="https:\/\/github\.com\/AMDphreak"[^>]*>Ryan Johnson<\/a>/
-    )
-    assert.match(html, /page-context-avatar-wrap[\s\S]*page-context-avatar/)
+    assert.match(html, /<span class="page-context-author-name">Ryan Johnson<\/span>/)
+    assert.doesNotMatch(html, /<a /)
+    assert.doesNotMatch(html, /github\.com/)
     assert.match(html, /<span class="page-context-via">via Cursor<\/span>/)
-    assert.doesNotMatch(html, /href="[^"]*">[\s\S]*via Cursor/)
-    assert.doesNotMatch(html, /\(via/)
-    // Name before avatar before via
+    assert.doesNotMatch(html, /harness Cursor/)
     const nameIdx = html.indexOf('page-context-author-name')
-    const avatarIdx = html.indexOf('page-context-avatar-wrap')
     const viaIdx = html.indexOf('page-context-via')
-    assert.ok(nameIdx < avatarIdx && avatarIdx < viaIdx)
+    assert.ok(nameIdx < viaIdx)
   })
 
   it('meta credit stays plain human name without via', () => {
@@ -219,7 +214,7 @@ Hi.
     assert.match(bylineCss, /display:\s*block/)
   })
 
-  it('page-context-author-label username shows GitHub login in link text', () => {
+  it('author label settings do not turn the name into a profile link', () => {
     const A = Asciidoctor()
     const doc = A.load(
       `= Demo
@@ -229,23 +224,8 @@ Hi.
       { safe: 'safe' }
     )
     const html = _internal.formatAuthorHtml(doc, 'Cursor agent on behalf of Ryan Johnson', 'last')
-    assert.match(
-      html,
-      /<a class="page-context-author-name" href="https:\/\/github\.com\/AMDphreak"[^>]*>AMDphreak<\/a>/
-    )
-  })
-
-  it('page-context-author-label both combines display name and login', () => {
-    const A = Asciidoctor()
-    const doc = A.load(
-      `= Demo
-:page-context-author-label: both
-:page-last-author: Cursor agent on behalf of Ryan Johnson
-`,
-      { safe: 'safe' }
-    )
-    const html = _internal.formatAuthorHtml(doc, 'Cursor agent on behalf of Ryan Johnson', 'last')
-    assert.match(html, />Ryan Johnson \(AMDphreak\)<\/a>/)
+    assert.match(html, /<span class="page-context-author-name">Ryan Johnson<\/span>/)
+    assert.doesNotMatch(html, /AMDphreak|github\.com|<a /)
   })
 
   it('author label and avatar settings combine independently', () => {
@@ -261,8 +241,8 @@ Hi.
 Hi.
 `)
     const byline = html.match(/<p class="page-context-byline">([\s\S]*?)<\/p>/)[1]
-    assert.match(byline, />AMDphreak<\/a>/)
-    assert.doesNotMatch(byline, /page-context-avatar/)
+    assert.match(byline, /amdphreak/)
+    assert.doesNotMatch(byline, /github\.com|<a /)
     assert.match(byline, /via cursor-agent/)
   })
 
@@ -286,15 +266,12 @@ Hi.
       { safe: 'safe' }
     )
     const html = _internal.formatAuthorHtml(doc, 'amdphreak via cursor-agent', 'last')
-    assert.match(
-      html,
-      /<a class="page-context-author-name" href="https:\/\/github\.com\/AMDphreak"[^>]*>amdphreak<\/a>/
-    )
-    assert.doesNotMatch(html, /page-context-avatar/)
+    assert.match(html, /<span class="page-context-author-name">amdphreak<\/span>/)
+    assert.doesNotMatch(html, /github\.com|<a /)
     assert.match(html, /<span class="page-context-via">via cursor-agent<\/span>/)
   })
 
-  it('playbook without page-context-author-avatar keeps circular avatar when login known', () => {
+  it('playbook without a history URL does not link the author', () => {
     const html = convert(`= Demo
 :page-audience: Readers
 :page-last-author: Cursor agent on behalf of Ryan Johnson
@@ -303,11 +280,11 @@ Hi.
 
 Hi.
 `)
-    assert.match(html, /page-context-avatar-wrap/)
-    assert.match(html, /github\.com\/AMDphreak/)
+    assert.doesNotMatch(html, /class="page-context-avatar-wrap"/)
+    assert.doesNotMatch(html, /github\.com\/AMDphreak/)
   })
 
-  it('page-context-author-avatar: false suppresses avatar but keeps GitHub link', () => {
+  it('page-context-author-avatar does not add a profile link', () => {
     const html = convert(`= Demo
 :page-audience: Readers
 :page-context-author-avatar: false
@@ -317,7 +294,8 @@ Hi.
 
 Hi.
 `)
-    assert.match(html, /<a class="page-context-author-name" href="https:\/\/github\.com\/AMDphreak"/)
+    assert.doesNotMatch(html, /<a class="page-context-author-name"/)
+    assert.doesNotMatch(html, /github\.com\/AMDphreak/)
     const authorClusters = html.match(/<span class="page-context-author">[\s\S]*?<\/span>/g) || []
     assert.ok(authorClusters.length > 0)
     for (const cluster of authorClusters) {
@@ -340,7 +318,8 @@ Hi.
     const A = Asciidoctor()
     const doc = A.load('= Demo\n:page-last-author: @AMDphreak via Cursor\n', { safe: 'safe' })
     const html = _internal.formatAuthorHtml(doc, '@AMDphreak via Cursor', 'last')
-    assert.match(html, /href="https:\/\/github\.com\/AMDphreak"/)
+    assert.match(html, /<span class="page-context-author-name">@AMDphreak<\/span>/)
+    assert.doesNotMatch(html, /href=/)
   })
 
   it('ships independent table CSS without zebra and with byline/avatar', () => {
@@ -483,12 +462,8 @@ Hi.
     const A = Asciidoctor()
     const doc = A.load('= Demo\n', { safe: 'safe' })
     const html = _internal.formatAuthorHtml(doc, raw, 'orig')
-    assert.match(
-      html,
-      /<a class="page-context-author-name" href="https:\/\/git\.example\.com\/AMDphreak"[^>]*>Ryan Johnson<\/a>/
-    )
-    assert.match(html, /src="https:\/\/git\.example\.com\/AMDphreak\/avatar_url"/)
-    assert.doesNotMatch(html, /github\.com/)
+    assert.match(html, /<span class="page-context-author-name">Ryan Johnson<\/span>/)
+    assert.doesNotMatch(html, /git\.example\.com|avatar_url|github\.com|<a /)
   })
 
   it('structured gitlab.com defaults profile URL when url omitted', () => {
@@ -496,8 +471,8 @@ Hi.
     const A = Asciidoctor()
     const doc = A.load('= Demo\n', { safe: 'safe' })
     const html = _internal.formatAuthorHtml(doc, raw, 'orig')
-    assert.match(html, /href="https:\/\/gitlab\.com\/ada"/)
-    assert.match(html, /src="https:\/\/gitlab\.com\/ada\/avatar_url"/)
+    assert.match(html, /<span class="page-context-author-name">Ada Lovelace<\/span>/)
+    assert.doesNotMatch(html, /gitlab\.com|<a /)
   })
 
   it('structured author without url on unknown provider stays plain text', () => {
@@ -520,8 +495,8 @@ Hi.
     )
     const raw = 'name=Ryan Johnson; provider=github'
     const html = _internal.formatAuthorHtml(doc, raw, 'orig')
-    assert.match(html, /href="https:\/\/github\.com\/AMDphreak"/)
-    assert.match(html, /github\.com\/AMDphreak\.png/)
+    assert.match(html, /<span class="page-context-author-name">Ryan Johnson<\/span>/)
+    assert.doesNotMatch(html, /github\.com|<a /)
   })
 
   it('plain author credit without key=value pairs is unchanged', () => {
@@ -537,6 +512,51 @@ Hi.
     assert.equal(structured.username, 'AMDphreak')
     assert.equal(structured.provider, 'gitlab')
     assert.equal(structured.url, 'https://git.example.com/u')
+  })
+
+  it('links the byline and author cells to the page commit history', () => {
+    const html = convert(`= Demo
+:page-audience: Readers
+:page-origin-type: git
+:page-origin-url: https://github.com/dev-centr/agent-rules.git
+:page-origin-refname: main
+:page-origin-start-path: docs
+:page-module: agent-rules
+:page-relative-src-path: index.adoc
+:page-last-author: name=Ryan Johnson; harness=Cursor; model=grok-4.7
+:page-last-edited: 2026-11-19
+:page-orig-author: Ryan Johnson
+
+Hi.
+`)
+    const history = 'https://github.com/dev-centr/agent-rules/commits/main/docs/modules/agent-rules/pages/index.adoc'
+    assert.ok(html.includes(`<p class="page-context-byline"><a class="page-context-history" href="${history}">`))
+    assert.match(html, /harness Cursor/)
+    assert.match(html, /agent grok-4\.7/)
+    assert.doesNotMatch(html, /github\.com\/AMDphreak/)
+    assert.doesNotMatch(html, /<a class="page-context-author-name"/)
+    const footer = html.match(/aside class="page-context page-context-footer"[\s\S]*?<\/aside>/)[0]
+    assert.ok(footer.includes(`href="${history}"`))
+  })
+
+  it('builds a GitLab history URL and ignores a local origin', () => {
+    const A = Asciidoctor()
+    const gitLab = A.load(`= Demo
+:page-origin-url: git@gitlab.com:group/repo.git
+:page-origin-refname: main
+:page-module: ROOT
+:page-relative-src-path: read me.adoc
+`, { safe: 'safe' })
+    assert.equal(
+      _internal.pageHistoryUrl(gitLab),
+      'https://gitlab.com/group/repo/-/commits/main/modules/ROOT/pages/read%20me.adoc'
+    )
+    const local = A.load(`= Demo
+:page-origin-url: file:///C:/code/repo
+:page-origin-refname: main
+:page-relative-src-path: index.adoc
+`, { safe: 'safe' })
+    assert.equal(_internal.pageHistoryUrl(local), '')
   })
 
   it('omits duplicate Created/Published when equal to byline date', () => {

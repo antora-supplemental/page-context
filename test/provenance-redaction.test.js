@@ -22,13 +22,17 @@ test('structured provenance appears compactly and safely; emails do not enter me
 
 Content.
 `, { extension_registry: registry, standalone: true, safe: 'safe', attributes: { stylesheet: false } })
-  assert.match(html, /future-harness \/ exact-model-v9 \/ session session-123/)
+  assert.match(html, /harness future-harness/)
+  assert.match(html, /agent exact-model-v9/)
+  assert.doesNotMatch(html, /session session-123/)
   assert.doesNotMatch(html, /private@example|orig@example/)
 })
 test('separate attributes override structured values without breaking legacy credit', () => {
   const doc = { getAttribute: key => ({ 'page-last-author-harness': 'new-tool', 'page-last-author-model': '<model>', 'page-last-author-session': 'opaque-label' })[key] }
   const html = _internal.formatAuthorHtml(doc, 'Cursor agent on behalf of Ryan Johnson', 'last')
-  assert.match(html, /new-tool \/ &lt;model&gt; \/ session opaque-label/)
+  assert.match(html, /harness new-tool/)
+  assert.match(html, /agent &lt;model&gt;/)
+  assert.doesNotMatch(html, /session opaque-label/)
   assert.match(_internal.formatAuthorHtml({ getAttribute: () => undefined }, 'Cursor agent on behalf of Ryan Johnson', 'last'), /via Cursor/)
 })
 test('emails and capability credentials cannot leak through profile links or metadata', () => {
