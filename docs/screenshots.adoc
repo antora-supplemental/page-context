@@ -1,0 +1,12 @@
+= Screenshots
+:description: Real screenshots of the page-context metadata table.
+
+Captured from the Facto stack demo home page.
+
+== Light mode
+
+image::images/page-context-panel-light.png[Page-context metadata table in light mode,width=800]
+
+== Dark mode
+
+image::images/page-context-panel-dark.png[Page-context metadata table in dark mode,width=800]

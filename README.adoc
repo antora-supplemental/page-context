@@ -15,6 +15,8 @@ Renders **Dublin Core–style**, Quarto/SSG, AsciiDoc revision, and Diátaxis-or
 
 Schema version:: `0.7.0`
 
+image::docs/images/page-context-panel-light.png[Page-context metadata table in light mode,width=800]
+
 == Install
 
 [source,bash]
