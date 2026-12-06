@@ -1,0 +1,8 @@
+= 2026-12-06
+
+== Keyword links
+
+* Keyword index pages link each article with a path relative to the keyword page. The link is computed from the two `pub.url` values, so it works on a site served at `/` and on a site served under a path such as `/docs`.
+* A missing trailing slash is treated as a directory page. A `pub.url` that cannot be compared (a full URL, or a protocol-relative URL) is left as-is, except a protocol-relative or empty href is replaced with `#`.
+* The keyword page's own URL is taken from another page in the same component and version, so a version segment is included only when Antora included it on those pages.
+* Article labels keep `code`, `em`, and `strong` from the Asciidoctor doctitle and escape the text. Tags with attributes, and every other tag, are removed. Component headings stay escaped text.

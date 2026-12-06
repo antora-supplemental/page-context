@@ -1,6 +1,15 @@
 = Changelog
 :toclevels: 3
 
+== 2026-12-06
+
+=== Version 0.8.0
+
+* **Keyword index links.** Article links on a keyword page are relative to that page. `page.pub.url` has no site path prefix, so a root-absolute href left a hub served under `/docs` and 404'd.
+* **Keyword titles.** Asciidoctor HTML doctitles are not escaped a second time. `code`, `em`, and `strong` with no attributes stay; every other tag is dropped.
+* **History byline.** 0.8.0 also includes the history link in place of a profile, landed on 2026-11-19.
+* Detail: link:changelog-details/2026-12-06 - keyword links.adoc[Keyword links].
+
 == 2026-11-19
 
 === History link instead of a profile
